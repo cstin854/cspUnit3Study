@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AP CSP Units 1–3 &amp; Create Task Review</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & BASE STYLES (Zero External Dependencies)
+       ========================================================================= */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #e2e8f0;
+      --border-light: #e2e8f0;
+      --border-med: #cbd5e1;
+
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --green-border: #bbf7d0;
+
+      --blue-bg: #dbeafe;
+      --blue-text: #1e40af;
+      --blue-border: #bfdbfe;
+
+      --purple-bg: #f3e8ff;
+      --purple-text: #6b21a8;
+      --purple-border: #e9d5ff;
+
+      --rose-bg: #ffe4e6;
+      --rose-text: #9f1239;
+      --rose-border: #fecdd3;
+
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --amber-border: #fde68a;
+
+      --teal-bg: #ccfbf1;
+      --teal-text: #115e59;
+      --teal-border: #99f6e4;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    code, pre, .font-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       TOP HEADER & PROGRESS BAR
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .progress-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-med);
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border-color: #94a3b8;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-muted);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    /* =========================================================================
+       MAIN CONTAINER & PANELS
+       ========================================================================= */
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 28px;
+    }
+
+    @media (max-width: 600px) {
+      .panel {
+        padding: 18px;
+      }
+      .header-inner {
+        padding: 10px 14px;
+      }
+    }
+
+    /* =========================================================================
+       BADGES
+       ========================================================================= */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge-cat {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .badge-cpt {
+      background: var(--teal-bg);
+      color: var(--teal-text);
+      border-color: var(--teal-border);
+    }
+
+    .badge-basic {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+
+    .badge-onpar {
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      border-color: var(--blue-border);
+    }
+
+    .badge-challenging {
+      background: var(--purple-bg);
+      color: var(--purple-text);
+      border-color: var(--purple-border);
+    }
+
+    .badge-side-front {
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+    }
+
+    .badge-side-back {
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    /* =========================================================================
+       SETUP / START SCREEN
+       ========================================================================= */
+    .setup-header {
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+    }
+
+    .setup-header h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-top: 8px;
+      color: var(--text-main);
+    }
+
+    .setup-header p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      margin-top: 6px;
+    }
+
+    .setup-section {
+      margin-bottom: 22px;
+    }
+
+    .section-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 660px) {
+      .mode-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-card {
+      text-align: left;
+      background: #ffffff;
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      transition: all 0.15s ease;
+    }
+
+    .mode-card:hover {
+      border-color: #a5b4fc;
+      background: var(--bg-subtle);
+    }
+
+    .mode-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .mode-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .mode-card-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .mode-count {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .mode-card.active .mode-count {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .mode-card-desc {
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .filter-pill:hover {
+      background: var(--bg-subtle);
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+    }
+
+    .toggle-wrap input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .setup-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .match-info {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 11px 22px;
+      border-radius: var(--radius-md);
+      font-size: 0.94rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-amber {
+      background: #d97706;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: background 0.15s;
+    }
+
+    .btn-amber:hover {
+      background: #b45309;
+    }
+
+    /* =========================================================================
+       FLASHCARD STAGE & FLIP ANIMATION
+       ========================================================================= */
+    .subset-banner {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .card-stage {
+      perspective: 1400px;
+    }
+
+    .card-shell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      transition: transform 0.2s ease, opacity 0.16s ease;
+    }
+
+    .card-shell.flip-out {
+      transform: rotateY(84deg) scale(0.98);
+      opacity: 0.2;
+    }
+
+    .card-shell.flip-in-start {
+      transform: rotateY(-84deg) scale(0.98);
+      opacity: 0.2;
+      transition: none;
+    }
+
+    .card-meta-bar {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-id-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      padding: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .card-meta-bar, .card-body {
+        padding: 16px;
+      }
+    }
+
+    .prompt-area {
+      margin-bottom: 20px;
+    }
+
+    .prompt-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .prompt-text {
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    /* =========================================================================
+       CODE BLOCKS, HIGHLIGHTS (<mark>), & SNAP! VISUAL BLOCKS
+       ========================================================================= */
+    .ap-code {
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.87rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      border: 1px solid #334155;
+      margin: 10px 0;
+      white-space: pre;
+    }
+
+    .ap-code mark {
+      background: #facc15;
+      color: #0f172a;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 800;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35);
+    }
+
+    .ap-code .kw {
+      color: #93c5fd;
+      font-weight: 700;
+    }
+
+    .inline-code {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.86em;
+      font-weight: 600;
+    }
+
+    .code-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .code-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .snap-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .snap-box-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .snap-script {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .snap-block {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 7px;
+      color: #ffffff;
+      width: fit-content;
+      max-width: 100%;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 2px rgba(15, 23, 42, 0.15);
+    }
+
+    .snap-motion { background: #3b82f6; border: 1px solid #2563eb; }
+    .snap-pen { background: #0ea5e9; border: 1px solid #0284c7; }
+    .snap-control { background: #eab308; border: 1px solid #ca8a04; color: #ffffff; text-shadow: 0 1px 1px rgba(0,0,0,0.2); }
+    .snap-var { background: #f97316; border: 1px solid #ea580c; }
+    .snap-list { background: #ea580c; border: 1px solid #c2410c; }
+    .snap-custom { background: #8b5cf6; border: 1px solid #7c3aed; }
+
+    .snap-c-wrap {
+      border-left: 14px solid #eab308;
+      padding: 4px 0 4px 8px;
+      margin-left: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .snap-c-end {
+      height: 11px;
+      width: 105px;
+      background: #eab308;
+      border: 1px solid #ca8a04;
+      border-radius: 0 6px 7px 7px;
+      margin-top: -3px;
+    }
+
+    .snap-input {
+      display: inline-flex;
+      align-items: center;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
+    }
+
+    .snap-param {
+      display: inline-flex;
+      align-items: center;
+      background: #f97316;
+      color: #ffffff;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .snap-reporter {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #22c55e;
+      color: #ffffff;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      border: 1px solid #16a34a;
+    }
+
+    .snap-ring {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #cbd5e1;
+      color: #0f172a;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 2px solid #94a3b8;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       INPUT AREAS (MCQ & FREE RESPONSE)
+       ========================================================================= */
+    .input-section {
+      border-top: 1px solid var(--border-light);
+      padding-top: 18px;
+      margin-bottom: 20px;
+    }
+
+    .mcq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mcq-option {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-light);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.94rem;
+      transition: all 0.14s ease;
+    }
+
+    .mcq-option:hover {
+      border-color: #a5b4fc;
+      background: var(--bg-subtle);
+    }
+
+    .mcq-option.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .mcq-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .mcq-option.selected .mcq-letter {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .frq-part {
+      margin-bottom: 14px;
+    }
+
+    .frq-part:last-child {
+      margin-bottom: 0;
+    }
+
+    .frq-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .frq-textarea {
+      width: 100%;
+      min-height: 80px;
+      padding: 11px 13px;
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      resize: vertical;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .frq-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hint-text {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .hint-text.ready {
+      color: var(--green-text);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       BACK OF CARD (COMPARISON & SELF-EVALUATION)
+       ========================================================================= */
+    .attempt-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .attempt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .box-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .answer-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 22px;
+    }
+
+    .answer-box .box-eyebrow {
+      color: var(--green-text);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .answer-content {
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    .answer-content p {
+      margin-bottom: 8px;
+    }
+
+    .answer-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    .answer-content ul, .answer-content ol {
+      padding-left: 20px;
+      margin: 6px 0 10px;
+    }
+
+    .answer-content li {
+      margin-bottom: 4px;
+    }
+
+    .correct-mcq-pill {
+      background: #ffffff;
+      border: 1px solid #86efac;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .correct-mcq-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Rating Scale */
+    .eval-section {
+      border-top: 1px solid var(--border-light);
+      padding-top: 18px;
+    }
+
+    .eval-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .eval-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      margin-bottom: 12px;
+    }
+
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 700px) {
+      .rating-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rate-btn {
+      padding: 10px 8px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-light);
+      background: #ffffff;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+
+    @media (max-width: 700px) {
+      .rate-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 11px 14px;
+        text-align: left;
+      }
+    }
+
+    .rate-num {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .rate-desc {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .rate-btn:hover {
+      border-color: #94a3b8;
+      background: var(--bg-subtle);
+    }
+
+    .rate-btn.sel-1 { background: #e11d48; border-color: #e11d48; color: #fff; }
+    .rate-btn.sel-2 { background: #d97706; border-color: #d97706; color: #fff; }
+    .rate-btn.sel-3 { background: #ca8a04; border-color: #ca8a04; color: #fff; }
+    .rate-btn.sel-4 { background: #0284c7; border-color: #0284c7; color: #fff; }
+    .rate-btn.sel-5 { background: #16a34a; border-color: #16a34a; color: #fff; }
+
+    .rate-btn[class*="sel-"] .rate-num,
+    .rate-btn[class*="sel-"] .rate-desc {
+      color: #ffffff;
+    }
+
+    .next-row {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* =========================================================================
+       SUMMARY VIEW & HORIZONTAL BAR CHART
+       ========================================================================= */
+    .summary-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .summary-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 720px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-tile {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stat-val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 4px;
+    }
+
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 44px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 560px) {
+      .bar-row {
+        grid-template-columns: 115px 1fr 36px;
+        font-size: 0.76rem;
+      }
+    }
+
+    .bar-label {
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-track {
+      height: 16px;
+      background: var(--bg-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .bar-count {
+      text-align: right;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .flagged-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    details.flagged-card {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    details.flagged-card summary {
+      padding: 13px 16px;
+      background: var(--bg-subtle);
+      cursor: pointer;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      list-style: none;
+    }
+
+    details.flagged-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .flagged-body {
+      padding: 16px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .celebrate-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: var(--radius-md);
+      padding: 24px;
+      text-align: center;
+      color: var(--green-text);
+    }
+
+    /* =========================================================================
+       MODAL & SVG BOXES
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      max-width: 420px;
+      width: 100%;
+      padding: 22px;
+    }
+
+    .modal-card h3 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .svg-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .svg-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .svg-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">CSP</div>
+        <div>
+          <div class="brand-title">AP CSP Units 1–3 &amp; Create Task Review</div>
+          <div class="brand-sub">BJC Interactive Flashcards</div>
+        </div>
+      </div>
+      <div class="header-controls">
+        <span id="progress-pill" class="progress-pill">46 Cards</span>
+        <button id="header-menu-btn" type="button" class="btn-outline hidden">Restart / Setup</button>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-container">
+
+    <!-- 1. SETUP / START SCREEN -->
+    <section id="setup-view" class="panel">
+      <div class="setup-header">
+        <span class="badge badge-cat">BJC AP Computer Science Principles • Units 1–3 &amp; CPT</span>
+        <h1>AP CSP Units 1–3 &amp; Create Task Review</h1>
+        <p>
+          Attempt each problem before flipping to reveal the model answer, then self-evaluate on a 1–5 scale.
+          Any card rated <strong>1</strong> or <strong>2</strong> is automatically collected in your <em>Needs Further Study</em> list at the end.
+        </p>
+      </div>
+
+      <!-- Mode Selector (4 Options) -->
+      <div class="setup-section">
+        <span class="section-label">1. Select Review Mode</span>
+        <div id="mode-grid" class="mode-grid">
+          <button type="button" class="mode-card active" data-mode="all">
+            <div class="mode-card-top">
+              <span class="mode-card-title">Full Review</span>
+              <span class="mode-count">46 Cards</span>
+            </div>
+            <div class="mode-card-desc">All 20 Vocabulary MCQs + 11 Create Task Prep MCQs + 15 Code &amp; FRQs</div>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="vocab">
+            <div class="mode-card-top">
+              <span class="mode-card-title">Vocabulary MCQs</span>
+              <span class="mode-count">20 Cards</span>
+            </div>
+            <div class="mode-card-desc">Core BJC Units 1–3 vocabulary with shuffled A–D choices</div>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="cpt">
+            <div class="mode-card-top">
+              <span class="mode-card-title">Create Task Prep MCQs</span>
+              <span class="mode-count">11 Cards</span>
+            </div>
+            <div class="mode-card-desc">Code-identification MCQs for AP CSP Create Performance Task readiness</div>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="frq">
+            <div class="mode-card-top">
+              <span class="mode-card-title">Code Analysis &amp; Free Response</span>
+              <span class="mode-count">15 Cards</span>
+            </div>
+            <div class="mode-card-desc">Snap! blocks, AP CSP pseudocode tracing, coordinate grids, &amp; HOFs</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Difficulty Filter & Shuffle -->
+      <div class="setup-section">
+        <span class="section-label">2. Difficulty Filter &amp; Card Order</span>
+        <div class="filter-row">
+          <div id="difficulty-pills" class="pill-group">
+            <button type="button" class="filter-pill active" data-diff="All">All</button>
+            <button type="button" class="filter-pill" data-diff="Basic">Basic</button>
+            <button type="button" class="filter-pill" data-diff="On-Par">On-Par</button>
+            <button type="button" class="filter-pill" data-diff="Challenging">Challenging</button>
+          </div>
+
+          <label class="toggle-wrap">
+            <input id="shuffle-toggle" type="checkbox" checked />
+            <span>Shuffle Card Order</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="setup-footer">
+        <div id="setup-match-info" class="match-info">46 cards match your selection</div>
+        <button id="start-btn" type="button" class="btn-primary">Start Review →</button>
+      </div>
+    </section>
+
+    <!-- 2. FLASHCARD STUDY INTERFACE -->
+    <section id="flashcard-view" class="hidden">
+      <div id="subset-banner" class="subset-banner hidden">
+        <span>Focused Study Mode: Practicing cards you rated 1–2</span>
+        <button id="exit-subset-btn" type="button" class="link-btn" style="color: #92400e;">Back to Setup</button>
+      </div>
+
+      <div class="card-stage">
+        <div id="card-shell" class="card-shell">
+          <div class="card-meta-bar">
+            <div class="badge-group">
+              <span id="card-cat-badge" class="badge badge-cat">Vocabulary MCQ</span>
+              <span id="card-diff-badge" class="badge badge-onpar">On-Par</span>
+              <span id="card-side-badge" class="badge badge-side-front">Front • Attempt</span>
+            </div>
+            <span id="card-id-label" class="card-id-label">#1</span>
+          </div>
+
+          <!-- FRONT -->
+          <div id="card-front" class="card-body">
+            <div id="front-prompt" class="prompt-area"></div>
+            <div id="front-inputs" class="input-section"></div>
+            <div class="action-bar">
+              <span id="flip-hint" class="hint-text">Attempt an answer above to unlock the flip button.</span>
+              <button id="flip-btn" type="button" class="btn-primary" disabled>Flip Card to Reveal Answer</button>
+            </div>
+          </div>
+
+          <!-- BACK -->
+          <div id="card-back" class="card-body hidden">
+            <div class="attempt-box">
+              <div class="attempt-header">
+                <span class="box-eyebrow">Your Attempt</span>
+                <button id="peek-btn" type="button" class="link-btn">← View Question Again</button>
+              </div>
+              <div id="back-attempt" style="font-size: 0.92rem; color: var(--text-secondary);"></div>
+            </div>
+
+            <div class="answer-box">
+              <span class="box-eyebrow">Model Answer &amp; Explanation</span>
+              <div id="back-answer" class="answer-content"></div>
+            </div>
+
+            <div class="eval-section">
+              <div class="eval-title">Self-Evaluate Your Understanding (1–5)</div>
+              <div class="eval-sub">Cards rated <strong>1</strong> or <strong>2</strong> will be flagged under "Needs Further Study" at the end.</div>
+              <div id="rating-grid" class="rating-grid"></div>
+              <div class="next-row">
+                <button id="next-btn" type="button" class="btn-primary" disabled>Select a rating (1–5) to continue</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. COMPLETION SUMMARY SCREEN -->
+    <section id="summary-view" class="hidden summary-stack">
+      <div class="panel">
+        <div class="summary-top">
+          <div>
+            <span class="badge badge-basic" style="margin-bottom: 6px;">Session Complete</span>
+            <h2 style="font-size: 1.5rem; font-weight: 800;">Review Results</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 4px;">
+              Review your rating breakdown and focus on any cards flagged 1–2.
+            </p>
+          </div>
+          <div class="summary-actions">
+            <button id="practice-flagged-btn" type="button" class="btn-amber hidden">Practice Flagged Cards (1–2)</button>
+            <button id="restart-same-btn" type="button" class="btn-outline">Restart Same Deck</button>
+            <button id="back-setup-btn" type="button" class="btn-primary" style="padding: 9px 18px; font-size: 0.88rem;">Back to Setup</button>
+          </div>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-label">Cards Reviewed</div>
+            <div id="stat-total" class="stat-val">0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Avg Self-Rating</div>
+            <div id="stat-avg" class="stat-val">0.0 / 5</div>
+          </div>
+          <div class="stat-tile" style="background: var(--green-bg); border-color: var(--green-border);">
+            <div class="stat-label" style="color: var(--green-text);">Mastered (4–5)</div>
+            <div id="stat-mastered" class="stat-val" style="color: var(--green-text);">0</div>
+          </div>
+          <div class="stat-tile" style="background: var(--amber-bg); border-color: var(--amber-border);">
+            <div class="stat-label" style="color: var(--amber-text);">Developing (3)</div>
+            <div id="stat-developing" class="stat-val" style="color: var(--amber-text);">0</div>
+          </div>
+          <div class="stat-tile" style="background: var(--rose-bg); border-color: var(--rose-border);">
+            <div class="stat-label" style="color: var(--rose-text);">Needs Study (1–2)</div>
+            <div id="stat-flagged" class="stat-val" style="color: var(--rose-text);">0</div>
+          </div>
+        </div>
+
+        <!-- Horizontal Bar Chart -->
+        <span class="section-label">1–5 Rating Distribution</span>
+        <div id="bar-chart" class="bar-chart"></div>
+      </div>
+
+      <!-- Needs Further Study Accordion -->
+      <div class="panel">
+        <h3 style="font-size: 1.15rem; font-weight: 800;">Needs Further Study (Rated 1–2)</h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">
+          Expand any card below to review the question, code snippet, your attempt, and the model answer.
+        </p>
+        <div id="flagged-list" class="flagged-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Confirmation Modal (No native confirm()) -->
+  <div id="restart-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Return to Setup Screen?</h3>
+      <p>Your current session progress and self-ratings will be cleared so you can configure a new review.</p>
+      <div class="modal-actions">
+        <button id="modal-cancel" type="button" class="btn-outline">Keep Studying</button>
+        <button id="modal-confirm" type="button" class="btn-primary" style="padding: 8px 16px; font-size: 0.86rem;">Yes, Back to Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // HELPER: Inline SVG Coordinate Grid Builder
+    // =========================================================================
+    function buildCoordinateSVG({ title, maxCoord, segments, strokeColor = "#4f46e5" }) {
+      const size = 220;
+      const pad = 32;
+      const plotSize = size - pad * 2;
+      const step = plotSize / maxCoord;
+      const toX = (x) => pad + x * step;
+      const toY = (y) => size - pad - y * step;
+
+      let grid = "";
+      let labels = "";
+      for (let i = 0; i <= maxCoord; i++) {
+        const x = toX(i);
+        const y = toY(i);
+        grid += `<line x1="${x}" y1="${pad}" x2="${x}" y2="${size - pad}" stroke="${i === 0 ? '#334155' : '#cbd5e1'}" stroke-width="${i === 0 ? 2 : 1}" />`;
+        grid += `<line x1="${pad}" y1="${y}" x2="${size - pad}" y2="${y}" stroke="${i === 0 ? '#334155' : '#cbd5e1'}" stroke-width="${i === 0 ? 2 : 1}" />`;
+        labels += `<text x="${x}" y="${size - pad + 14}" text-anchor="middle" font-size="10" fill="#475569">${i}</text>`;
+        labels += `<text x="${pad - 10}" y="${y + 3.5}" text-anchor="end" font-size="10" fill="#475569">${i}</text>`;
+      }
+
+      let segs = "";
+      segments.forEach(([x1, y1, x2, y2]) => {
+        const px1 = toX(x1), py1 = toY(y1), px2 = toX(x2), py2 = toY(y2);
+        segs += `<line x1="${px1}" y1="${py1}" x2="${px2}" y2="${py2}" stroke="${strokeColor}" stroke-width="3" stroke-linecap="round" />`;
+        segs += `<circle cx="${px1}" cy="${py1}" r="3.5" fill="${strokeColor}" />`;
+        segs += `<circle cx="${px2}" cy="${py2}" r="3.5" fill="${strokeColor}" />`;
+      });
+
+      return `
+        <div class="svg-box">
+          <div class="svg-title">${title}</div>
+          <svg viewBox="0 0 ${size} ${size}" width="210" height="210" role="img" aria-label="${title}">
+            <rect x="0" y="0" width="${size}" height="${size}" fill="#ffffff" rx="8" />
+            ${grid}
+            ${labels}
+            <text x="${size - pad + 10}" y="${size - pad + 4}" font-size="10" font-weight="700" fill="#334155">x</text>
+            <text x="${pad}" y="${pad - 10}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">y</text>
+            ${segs}
+          </svg>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MASTER DECK: 46 CARDS
+    //   Section A: 20 Vocabulary MCQs (deck: "vocab")
+    //   Section B: 11 Create Task Prep MCQs (deck: "cpt")
+    //   Section C: 15 Code Analysis & Free Response (deck: "frq")
+    // =========================================================================
+    const MASTER_CARDS = [
+      // ----------------- SECTION A: 20 VOCABULARY MCQs -----------------
+      {
+        id: 1, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "Basic",
+        title: "List (or Array)",
+        promptHtml: `<div class="prompt-title">In computer science, what is a <strong>list (or array)</strong>?</div>`,
+        options: [
+          { text: "An ordered collection of items stored under a single variable name, where each item can be accessed by its index.", isCorrect: true },
+          { text: "A written checklist of tasks or requirements that a programmer must complete before running a program.", isCorrect: false },
+          { text: "A block of code that repeats a sequence of instructions a specific number of times.", isCorrect: false },
+          { text: "A set of rules used to determine whether a Boolean expression evaluates to true or false.", isCorrect: false }
+        ],
+        explanationHtml: `<p>A <strong>list</strong> (or array) groups an ordered sequence of elements under one variable name so each item can be accessed by its numerical <strong>index</strong>. Loops handle repetition, and Boolean operators handle truth rules.</p>`
+      },
+      {
+        id: 2, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "Basic",
+        title: "Traversing a List",
+        promptHtml: `<div class="prompt-title">What does it mean to <strong>traverse a list</strong> in a computer program?</div>`,
+        options: [
+          { text: "To access and process each element of the list one by one, typically using a loop.", isCorrect: true },
+          { text: "To travel across a physical network from one server to another to retrieve stored data.", isCorrect: false },
+          { text: "To rearrange the items in a list into alphabetical or numerical order.", isCorrect: false },
+          { text: "To combine two separate lists into a single, longer list.", isCorrect: false }
+        ],
+        explanationHtml: `<p><strong>List traversal</strong> means visiting and processing each item in a list sequentially (usually with a loop). Rearranging items is <em>sorting</em>, and joining lists is <em>concatenation/appending</em>.</p>`
+      },
+      {
+        id: 3, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "On-Par",
+        title: "Higher-Order Function",
+        promptHtml: `<div class="prompt-title">Which of the following best defines a <strong>higher-order function</strong> (such as <code class="inline-code">map</code>, <code class="inline-code">keep</code>, or <code class="inline-code">combine</code>)?</div>`,
+        options: [
+          { text: "A procedure that takes another function as an input or reports a function as its output.", isCorrect: true },
+          { text: "A procedure placed at the very top of a script so that it executes before any lower-level blocks.", isCorrect: false },
+          { text: "A custom block that contains more than one loop nested inside of it.", isCorrect: false },
+          { text: "A mathematical formula that uses exponents rather than basic addition or subtraction.", isCorrect: false }
+        ],
+        explanationHtml: `<p>A <strong>higher-order function (HOF)</strong> treats functions as data—accepting another function as an input (e.g., plugging a reporter into <code class="inline-code">map</code>) or returning a function as its output.</p>`
+      },
+      {
+        id: 4, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "Basic",
+        title: "Predicate",
+        promptHtml: `<div class="prompt-title">In Snap! and AP CSP, what is a <strong>predicate</strong>?</div>`,
+        options: [
+          { text: "A reporter block (hexagonal in Snap!) that always reports a Boolean value (true or false).", isCorrect: true },
+          { text: "A variable that stores the predicted output of a program before it finishes running.", isCorrect: false },
+          { text: "Any custom block that accepts inputs and performs an action on the stage without reporting a value.", isCorrect: false },
+          { text: "The part of a code comment that explains what action a script is performing.", isCorrect: false }
+        ],
+        explanationHtml: `<p>A <strong>predicate</strong> is a hexagonal reporter block that always returns <code class="inline-code">true</code> or <code class="inline-code">false</code>, making it ideal for <code class="inline-code">if</code> conditions and <code class="inline-code">keep</code>.</p>`
+      },
+      {
+        id: 5, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "On-Par",
+        title: "Abstraction",
+        promptHtml: `<div class="prompt-title">In computer science, what is <strong>abstraction</strong>?</div>`,
+        options: [
+          { text: "Hiding complex implementation details behind a simpler interface so a procedure or data structure can be reused generally.", isCorrect: true },
+          { text: "Writing code that is intentionally vague or difficult for other programmers to interpret.", isCorrect: false },
+          { text: "Removing unused variables from a program so that it takes up less memory on the hard drive.", isCorrect: false },
+          { text: "Breaking a large problem down into step-by-step instructions that execute in linear order.", isCorrect: false }
+        ],
+        explanationHtml: `<p><strong>Abstraction</strong> manages complexity by hiding internal details behind a clean, reusable interface (such as a parameterized custom block or an abstract data type).</p>`
+      },
+      {
+        id: 6, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "On-Par",
+        title: "Pseudorandom Number Generator",
+        promptHtml: `<div class="prompt-title">Why are random number generators in programming languages typically described as <strong>pseudorandom</strong>?</div>`,
+        options: [
+          { text: "They use deterministic mathematical algorithms and a starting \"seed\" value to produce numbers that only appear random.", isCorrect: true },
+          { text: "They generate numbers that are completely fake and cannot be used in mathematical calculations.", isCorrect: false },
+          { text: "They allow the programmer to manually type in the exact sequence of numbers they want picked.", isCorrect: false },
+          { text: "They only work properly when the computer is connected to the internet to measure atmospheric noise.", isCorrect: false }
+        ],
+        explanationHtml: `<p>Computers are deterministic machines, so random number blocks rely on mathematical formulas and an initial <strong>seed</strong> value to generate sequences that statistically <em>appear</em> random.</p>`
+      },
+      {
+        id: 7, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "Basic",
+        title: "Variable",
+        promptHtml: `<div class="prompt-title">In programming, what is a <strong>variable</strong>?</div>`,
+        options: [
+          { text: "A named storage location in memory that holds a value which can change while a program runs.", isCorrect: true },
+          { text: "A fixed constant built into the programming language that can never be reassigned.", isCorrect: false },
+          { text: "A control block that chooses between two different paths of execution.", isCorrect: false },
+          { text: "A procedure that takes a list as input and reduces it to a single number.", isCorrect: false }
+        ],
+        explanationHtml: `<p>A <strong>variable</strong> associates a human-readable name with a value in memory that can be read and updated during program execution.</p>`
+      },
+      {
+        id: 8, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "Basic",
+        title: "Boolean Expression",
+        promptHtml: `<div class="prompt-title">What is a <strong>Boolean expression</strong>?</div>`,
+        options: [
+          { text: "An expression that evaluates to either true or false.", isCorrect: true },
+          { text: "Any arithmetic expression that uses addition, subtraction, multiplication, or division.", isCorrect: false },
+          { text: "A loop that repeats a block of code a fixed number of times.", isCorrect: false },
+          { text: "A text string containing the words \"yes\" or \"no\".", isCorrect: false }
+        ],
+        explanationHtml: `<p>A <strong>Boolean expression</strong> (built with relational operators like <code class="inline-code">&gt;</code>, <code class="inline-code">=</code> and logical operators <code class="inline-code">AND</code>, <code class="inline-code">OR</code>, <code class="inline-code">NOT</code>) always evaluates to <code class="inline-code">true</code> or <code class="inline-code">false</code>.</p>`
+      },
+      {
+        id: 9, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "Basic",
+        title: "Reporter vs. Command Block (Snap!)",
+        promptHtml: `<div class="prompt-title">In Snap!, what is the difference between a <strong>reporter block</strong> and a <strong>command block</strong>?</div>`,
+        options: [
+          { text: "A reporter calculates and returns a value to another block, whereas a command performs an action without returning a value.", isCorrect: true },
+          { text: "A reporter performs an action on the stage, whereas a command calculates and returns a number.", isCorrect: false },
+          { text: "A reporter can only be used inside loops, whereas a command can only be used inside if statements.", isCorrect: false },
+          { text: "A reporter is always a global variable, whereas a command is always a local script variable.", isCorrect: false }
+        ],
+        explanationHtml: `<p><strong>Reporters</strong> (oval/hexagonal) compute and return values; <strong>commands</strong> (puzzle-piece shaped) perform actions like moving a sprite or displaying text.</p>`
+      },
+      {
+        id: 10, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "On-Par",
+        title: "Local (Script) Variable vs. Global Variable",
+        promptHtml: `<div class="prompt-title">How does a <strong>local (script) variable</strong> differ from a <strong>global variable</strong>?</div>`,
+        options: [
+          { text: "A script/local variable is only accessible within the script or procedure where it is declared, whereas a global variable is accessible throughout the entire program.", isCorrect: true },
+          { text: "A script/local variable can only store numbers, whereas a global variable can only store lists.", isCorrect: false },
+          { text: "A script/local variable cannot be modified once set, whereas a global variable can change in loops.", isCorrect: false },
+          { text: "A global variable disappears as soon as a procedure finishes, whereas a local variable stays in memory forever.", isCorrect: false }
+        ],
+        explanationHtml: `<p><strong>Local (script) variables</strong> limit scope to a single script or procedure, preventing unintended side effects in other parts of the program.</p>`
+      },
+      {
+        id: 11, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "On-Par",
+        title: "Modulo (MOD) Operator",
+        promptHtml: `<div class="prompt-title">What does the <strong>modulo (<code class="inline-code">MOD</code>) operator</strong> return?</div>`,
+        options: [
+          { text: "The integer remainder after dividing one number by another.", isCorrect: true },
+          { text: "The whole-number quotient after dividing one number by another, ignoring any remainder.", isCorrect: false },
+          { text: "The first number raised to the power of the second number.", isCorrect: false },
+          { text: "The absolute value of the difference between two numbers.", isCorrect: false }
+        ],
+        explanationHtml: `<p><code class="inline-code">a MOD b</code> returns the <strong>remainder</strong> of <code class="inline-code">a ÷ b</code> (e.g., <code class="inline-code">14 MOD 4 = 2</code>). It is widely used to test divisibility and even/odd numbers.</p>`
+      },
+      {
+        id: 12, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "On-Par",
+        title: "Index / 1-Based Indexing",
+        promptHtml: `<div class="prompt-title">In AP CSP pseudocode and Snap!, what is an <strong>index</strong> and how does indexing start?</div>`,
+        options: [
+          { text: "The numerical position of an item in a list, starting at 1 for the first element.", isCorrect: true },
+          { text: "The numerical position of an item in a list, starting at 0 for the first element.", isCorrect: false },
+          { text: "The total number of elements currently stored inside a list.", isCorrect: false },
+          { text: "The variable name assigned to the entire list structure.", isCorrect: false }
+        ],
+        explanationHtml: `<p>Unlike Python or JavaScript (which are 0-based), both <strong>Snap!</strong> and the <strong>AP CSP Exam Reference Sheet</strong> use <strong>1-based indexing</strong>: the first item is at index <code class="inline-code">1</code> and the last is at <code class="inline-code">LENGTH(list)</code>.</p>`
+      },
+      {
+        id: 13, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "On-Par",
+        title: "Data Abstraction (Lists)",
+        promptHtml: `<div class="prompt-title">How do lists provide <strong>data abstraction</strong> in a program?</div>`,
+        options: [
+          { text: "By grouping related data values into a single list structure so the program does not need separate variables for every individual item.", isCorrect: true },
+          { text: "By automatically encrypting stored values so users cannot see them.", isCorrect: false },
+          { text: "By converting all strings into binary numbers to speed up loops.", isCorrect: false },
+          { text: "By eliminating the need for any loops or procedures in the program.", isCorrect: false }
+        ],
+        explanationHtml: `<p><strong>Data abstraction</strong> manages complexity by representing a collection of related items as one entity (a list), allowing general algorithms to process any number of items without creating <code class="inline-code">score1, score2, score3...</code>.</p>`
+      },
+      {
+        id: 14, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "On-Par",
+        title: "Conditional Logic & Selection",
+        promptHtml: `<div class="prompt-title">What is the purpose of <strong>conditional logic (selection)</strong> in an algorithm?</div>`,
+        options: [
+          { text: "Selecting different paths of execution based on whether Boolean conditions evaluate to true or false.", isCorrect: true },
+          { text: "Repeating the exact same block of code a fixed number of times regardless of input.", isCorrect: false },
+          { text: "Storing multiple related values under a single variable name.", isCorrect: false },
+          { text: "Ensuring every line of code in a program executes in strict top-to-bottom order without skipping anything.", isCorrect: false }
+        ],
+        explanationHtml: `<p><strong>Selection</strong> (<code class="inline-code">IF</code> / <code class="inline-code">ELSE</code>) enables branching so a program can make decisions based on Boolean conditions.</p>`
+      },
+      {
+        id: 15, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "On-Par",
+        title: "map Higher-Order Function",
+        promptHtml: `<div class="prompt-title">What does the <strong><code class="inline-code">map</code></strong> higher-order function do?</div>`,
+        options: [
+          { text: "Applies a given function to every item in a list and reports a new list of the transformed results (same length as the original).", isCorrect: true },
+          { text: "Filters a list using a predicate and reports a shorter list of only the items that pass the test.", isCorrect: false },
+          { text: "Reduces all items in a list down to a single accumulated value like a sum or product.", isCorrect: false },
+          { text: "Plots each item of a list as an (x, y) coordinate on the Snap! stage.", isCorrect: false }
+        ],
+        explanationHtml: `<p><code class="inline-code">map</code> transforms every element in a list one-for-one, always reporting a new list with the <strong>same length</strong> as the input list.</p>`
+      },
+      {
+        id: 16, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "On-Par",
+        title: "keep Higher-Order Function",
+        promptHtml: `<div class="prompt-title">What does the <strong><code class="inline-code">keep</code></strong> higher-order function do?</div>`,
+        options: [
+          { text: "Filters a list using a predicate function and reports a new list containing only the items for which the predicate evaluates to true.", isCorrect: true },
+          { text: "Applies a reporter to every item in a list and transforms every element's value.", isCorrect: false },
+          { text: "Combines all elements in a list into one single value using a two-input operator.", isCorrect: false },
+          { text: "Saves a copy of a list permanently to the computer's hard drive.", isCorrect: false }
+        ],
+        explanationHtml: `<p><code class="inline-code">keep</code> takes a <strong>predicate</strong> (true/false test) and a list, reporting a new list containing only the elements that satisfy the predicate.</p>`
+      },
+      {
+        id: 17, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "Challenging",
+        title: "combine Higher-Order Function",
+        promptHtml: `<div class="prompt-title">What does the <strong><code class="inline-code">combine</code></strong> higher-order function do?</div>`,
+        options: [
+          { text: "Repeatedly applies a two-input function across all elements of a list to reduce/accumulate the list down to a single value.", isCorrect: true },
+          { text: "Appends two separate lists together end-to-end into a single longer list.", isCorrect: false },
+          { text: "Filters a list using a predicate to keep only elements that match a condition.", isCorrect: false },
+          { text: "Transforms each element of a list independently while keeping the list the same length.", isCorrect: false }
+        ],
+        explanationHtml: `<p><code class="inline-code">combine</code> (also called <em>reduce</em> or <em>fold</em>) uses a two-input reporter (like <code class="inline-code">+</code> or <code class="inline-code">join</code>) to collapse an entire list into a <strong>single value</strong>.</p>`
+      },
+      {
+        id: 18, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "Challenging",
+        title: "Off-by-One Error",
+        promptHtml: `<div class="prompt-title">Which of the following best describes an <strong>off-by-one error</strong>?</div>`,
+        options: [
+          { text: "A logic error in loops or list traversal where iteration runs one time too many or too few, or accesses an index outside valid list bounds (e.g., index + 1 on the last element).", isCorrect: true },
+          { text: "A syntax error caused by forgetting to close a parenthesis on the first line of a procedure.", isCorrect: false },
+          { text: "A rounding error caused when dividing an odd number by 2.", isCorrect: false },
+          { text: "An error that occurs whenever a programmer initializes a counter variable to 0 instead of 1.", isCorrect: false }
+        ],
+        explanationHtml: `<p>An <strong>off-by-one error</strong> is a classic boundary bug—such as looping <code class="inline-code">LENGTH(list)</code> times while accessing <code class="inline-code">list[i + 1]</code>, which steps past the end of the list on the last iteration.</p>`
+      },
+      {
+        id: 19, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "Challenging",
+        title: "De Morgan's Laws / Compound Boolean Equivalence",
+        promptHtml: `<div class="prompt-title">According to <strong>De Morgan's Laws</strong>, which expression is logically equivalent to <code class="inline-code">NOT (A AND B)</code>?</div>`,
+        options: [
+          { text: "(NOT A) OR (NOT B)", isCorrect: true },
+          { text: "(NOT A) AND (NOT B)", isCorrect: false },
+          { text: "A OR B", isCorrect: false },
+          { text: "(NOT A) AND B", isCorrect: false }
+        ],
+        explanationHtml: `<p>When distributing <code class="inline-code">NOT</code> across parentheses, you negate both operands <em>and</em> flip <code class="inline-code">AND</code> ↔ <code class="inline-code">OR</code>. Thus <code class="inline-code">NOT (A AND B)</code> ≡ <code class="inline-code">(NOT A) OR (NOT B)</code>.</p>`
+      },
+      {
+        id: 20, deck: "vocab", type: "mcq", category: "Vocabulary MCQ", difficulty: "Challenging",
+        title: "Debugging & Edge Cases",
+        promptHtml: `<div class="prompt-title">Why is testing <strong>edge cases</strong> (such as an empty list, a 1-item list, or duplicate values) critical when debugging a procedure?</div>`,
+        options: [
+          { text: "Boundary inputs often expose hidden logic flaws or out-of-bounds errors that normal, typical test cases miss.", isCorrect: true },
+          { text: "Edge cases are the only inputs that can trigger syntax errors in a programming language.", isCorrect: false },
+          { text: "Testing edge cases automatically optimizes a program so it runs twice as fast.", isCorrect: false },
+          { text: "Edge cases are required to convert local script variables into global variables.", isCorrect: false }
+        ],
+        explanationHtml: `<p>A procedure can pass standard test cases and still fail on boundary conditions (like <code class="inline-code">[]</code>, <code class="inline-code">[5]</code>, or <code class="inline-code">[2, 2, 3]</code>). Testing <strong>edge cases</strong> uncovers those hidden logic bugs.</p>`
+      },
+
+      // ----------------- SECTION B: 11 CREATE TASK PREP MCQs -----------------
+      {
+        id: 21, deck: "cpt", type: "mcq", category: "Create Task Prep MCQ", difficulty: "Basic",
+        title: "Procedure Definition",
+        promptHtml: `
+          <div class="prompt-title">The following code segment is an example of what?</div>
+          <pre class="ap-code">PROCEDURE drawStar(size)
+{
+    REPEAT 5 TIMES
+    {
+        move(size)
+        turnRight(144)
+    }
+}</pre>
+        `,
+        options: [
+          { text: "A procedure definition", isCorrect: true },
+          { text: "A procedure call", isCorrect: false },
+          { text: "A list traversal", isCorrect: false },
+          { text: "A global variable assignment", isCorrect: false }
+        ],
+        explanationHtml: `<p>This is a <strong>procedure definition</strong>: it uses the <code class="inline-code">PROCEDURE</code> keyword to define the name (<code class="inline-code">drawStar</code>), parameter (<code class="inline-code">size</code>), and body of instructions. It does <em>not</em> execute until it is called elsewhere.</p>`
+      },
+      {
+        id: 22, deck: "cpt", type: "mcq", category: "Create Task Prep MCQ", difficulty: "Basic",
+        title: "Procedure Call",
+        promptHtml: `
+          <div class="prompt-title">The highlighted line in the following code segment is an example of what?</div>
+          <pre class="ap-code">score ← 0
+<mark>drawStar(75)</mark>
+DISPLAY("Done!")</pre>
+        `,
+        options: [
+          { text: "A procedure call", isCorrect: true },
+          { text: "A procedure definition", isCorrect: false },
+          { text: "A parameter declaration", isCorrect: false },
+          { text: "A conditional selection statement", isCorrect: false }
+        ],
+        explanationHtml: `<p><code class="inline-code">drawStar(75)</code> is a <strong>procedure call</strong>: it invokes (executes) the previously defined <code class="inline-code">drawStar</code> procedure and passes the argument <code class="inline-code">75</code>.</p>`
+      },
+      {
+        id: 23, deck: "cpt", type: "mcq", category: "Create Task Prep MCQ", difficulty: "On-Par",
+        title: "Algorithm",
+        promptHtml: `
+          <div class="prompt-title">The body of this procedure—which combines ordered steps, a loop, and a conditional decision to accomplish a specific task—is an example of what?</div>
+          <pre class="ap-code">PROCEDURE countPassing(scoresList)
+{
+    passed ← 0
+    FOR EACH score IN scoresList
+    {
+        IF (score ≥ 70)
+        {
+            passed ← passed + 1
+        }
+    }
+    RETURN(passed)
+}</pre>
+        `,
+        options: [
+          { text: "An algorithm", isCorrect: true },
+          { text: "A higher-order function", isCorrect: false },
+          { text: "A syntax error", isCorrect: false },
+          { text: "A pseudorandom generator", isCorrect: false }
+        ],
+        explanationHtml: `<p>For the Create Performance Task, an <strong>algorithm</strong> is a finite set of instructions that accomplishes a task by integrating <strong>sequencing</strong>, <strong>selection</strong> (<code class="inline-code">IF</code>), and <strong>iteration</strong> (<code class="inline-code">FOR EACH</code>).</p>`
+      },
+      {
+        id: 24, deck: "cpt", type: "mcq", category: "Create Task Prep MCQ", difficulty: "Basic",
+        title: "Sequencing",
+        promptHtml: `
+          <div class="prompt-title">The following code segment, where each instruction executes one after another in a specific order, is an example of what?</div>
+          <pre class="ap-code">price ← 20
+tax ← price * 0.05
+total ← price + tax
+DISPLAY(total)</pre>
+        `,
+        options: [
+          { text: "Sequencing", isCorrect: true },
+          { text: "Iteration", isCorrect: false },
+          { text: "Selection", isCorrect: false },
+          { text: "Recursion", isCorrect: false }
+        ],
+        explanationHtml: `<p><strong>Sequencing</strong> executes statements in linear order. Here, order matters: <code class="inline-code">tax</code> must be calculated after <code class="inline-code">price</code> is set, and <code class="inline-code">total</code> must be calculated before <code class="inline-code">DISPLAY(total)</code>.</p>`
+      },
+      {
+        id: 25, deck: "cpt", type: "mcq", category: "Create Task Prep MCQ", difficulty: "Basic",
+        title: "Selection",
+        promptHtml: `
+          <div class="prompt-title">The following code segment is an example of what?</div>
+          <pre class="ap-code">IF (temperature &lt; 32)
+{
+    DISPLAY("Freezing")
+}
+ELSE
+{
+    DISPLAY("Above Freezing")
+}</pre>
+        `,
+        options: [
+          { text: "Selection", isCorrect: true },
+          { text: "Iteration", isCorrect: false },
+          { text: "Sequencing", isCorrect: false },
+          { text: "Data abstraction", isCorrect: false }
+        ],
+        explanationHtml: `<p><strong>Selection</strong> uses a Boolean condition (<code class="inline-code">temperature &lt; 32</code>) in an <code class="inline-code">IF / ELSE</code> block to choose between two different execution paths.</p>`
+      },
+      {
+        id: 26, deck: "cpt", type: "mcq", category: "Create Task Prep MCQ", difficulty: "Basic",
+        title: "Iteration",
+        promptHtml: `
+          <div class="prompt-title">The following code segment is an example of what?</div>
+          <pre class="ap-code">count ← 1
+REPEAT UNTIL (count &gt; 10)
+{
+    DISPLAY(count)
+    count ← count + 1
+}</pre>
+        `,
+        options: [
+          { text: "Iteration", isCorrect: true },
+          { text: "Selection", isCorrect: false },
+          { text: "Sequencing", isCorrect: false },
+          { text: "A procedure call", isCorrect: false }
+        ],
+        explanationHtml: `<p><strong>Iteration</strong> repeats a block of instructions until a stopping condition (<code class="inline-code">count &gt; 10</code>) becomes true.</p>`
+      },
+      {
+        id: 27, deck: "cpt", type: "mcq", category: "Create Task Prep MCQ", difficulty: "On-Par",
+        title: "Parameter",
+        promptHtml: `
+          <div class="prompt-title">In the following code segment, the highlighted variable in the procedure header is an example of what?</div>
+          <pre class="ap-code">PROCEDURE greetUser(<mark>userName</mark>)
+{
+    DISPLAY("Welcome, " + userName)
+}</pre>
+        `,
+        options: [
+          { text: "A parameter", isCorrect: true },
+          { text: "An argument", isCorrect: false },
+          { text: "A return value", isCorrect: false },
+          { text: "A global variable", isCorrect: false }
+        ],
+        explanationHtml: `<p><code class="inline-code">userName</code> is a <strong>parameter</strong>—the placeholder input variable declared in the procedure's header. (An <em>argument</em> is the actual value passed in when the procedure is called.)</p>`
+      },
+      {
+        id: 28, deck: "cpt", type: "mcq", category: "Create Task Prep MCQ", difficulty: "On-Par",
+        title: "Argument",
+        promptHtml: `
+          <div class="prompt-title">In the following code segment, the highlighted values passed inside the parentheses when calling <code class="inline-code">addPoints</code> are examples of what?</div>
+          <pre class="ap-code">bonus ← 50
+addPoints(<mark>bonus</mark>)
+addPoints(<mark>100</mark>)</pre>
+        `,
+        options: [
+          { text: "Arguments", isCorrect: true },
+          { text: "Parameters", isCorrect: false },
+          { text: "Predicates", isCorrect: false },
+          { text: "Procedure definitions", isCorrect: false }
+        ],
+        explanationHtml: `<p><code class="inline-code">bonus</code> and <code class="inline-code">100</code> are <strong>arguments</strong>—the actual values or variables supplied to a procedure at the moment it is called.</p>`
+      },
+      {
+        id: 29, deck: "cpt", type: "mcq", category: "Create Task Prep MCQ", difficulty: "On-Par",
+        title: "Why Doesn't This Code Have a Procedure Call?",
+        promptHtml: `
+          <div class="prompt-title">A student submits ONLY the code segment below for the Create Task requirement to show a procedure call. Why does this code <strong>NOT</strong> contain a procedure call?</div>
+          <pre class="ap-code">PROCEDURE celebrate()
+{
+    REPEAT 3 TIMES
+    {
+        DISPLAY("Hooray!")
+    }
+}</pre>
+        `,
+        options: [
+          { text: "It only defines the procedure celebrate; it never invokes (executes) celebrate() anywhere in the code.", isCorrect: true },
+          { text: "Because celebrate does not have any parameters inside the parentheses.", isCorrect: false },
+          { text: "Because REPEAT 3 TIMES cannot be used inside a procedure.", isCorrect: false },
+          { text: "Because the procedure does not include a RETURN statement.", isCorrect: false }
+        ],
+        explanationHtml: `<p>On the AP CSP Create Task, a <strong>procedure definition</strong> alone does not count as a call. You must also include a separate screenshot/snippet showing where <code class="inline-code">celebrate()</code> is actually <strong>called</strong>.</p>`
+      },
+      {
+        id: 30, deck: "cpt", type: "mcq", category: "Create Task Prep MCQ", difficulty: "Challenging",
+        title: "Why Doesn't This Procedure Have a Parameter?",
+        promptHtml: `
+          <div class="prompt-title">Why does the following procedure <strong>NOT</strong> have a parameter?</div>
+          <pre class="ap-code">PROCEDURE calculateArea()
+{
+    width ← 10
+    height ← 5
+    area ← width * height
+    RETURN(area)
+}</pre>
+        `,
+        options: [
+          { text: "No input variables are listed in the procedure header calculateArea(); width, height, and area are only local variables assigned inside the body.", isCorrect: true },
+          { text: "Because it uses a RETURN statement instead of DISPLAY.", isCorrect: false },
+          { text: "Because variables inside a procedure cannot hold numbers.", isCorrect: false },
+          { text: "Because a procedure must contain an IF statement to have a parameter.", isCorrect: false }
+        ],
+        explanationHtml: `<p>A <strong>parameter</strong> must be declared in the procedure header (e.g., <code class="inline-code">PROCEDURE calculateArea(width, height)</code>). Variables assigned inside the body are just local variables, not parameters.</p>`
+      },
+      {
+        id: 31, deck: "cpt", type: "mcq", category: "Create Task Prep MCQ", difficulty: "Challenging",
+        title: "What Is the Name of the Parameter?",
+        promptHtml: `
+          <div class="prompt-title">What is the name of the <strong>parameter</strong> in this code segment?</div>
+          <pre class="ap-code">PROCEDURE applyCoupon(originalPrice)
+{
+    discounted ← originalPrice - 5
+    RETURN(discounted)
+}
+
+cartTotal ← 42
+finalPrice ← applyCoupon(cartTotal)</pre>
+        `,
+        options: [
+          { text: "originalPrice", isCorrect: true },
+          { text: "cartTotal", isCorrect: false },
+          { text: "discounted", isCorrect: false },
+          { text: "applyCoupon", isCorrect: false }
+        ],
+        explanationHtml: `<p><code class="inline-code">originalPrice</code> is the <strong>parameter</strong> in the header of <code class="inline-code">applyCoupon</code>. By contrast, <code class="inline-code">cartTotal</code> is the <em>argument</em>, <code class="inline-code">discounted</code> is a <em>local variable</em>, and <code class="inline-code">applyCoupon</code> is the <em>procedure name</em>.</p>`
+      },
+
+      // ----------------- SECTION C: 15 CODE ANALYSIS & FREE RESPONSE -----------------
+      {
+        id: 32, deck: "frq", type: "frq", category: "Code & Free Response", difficulty: "Basic",
+        title: "Procedural Abstraction (Polygon)",
+        promptHtml: `
+          <div class="prompt-title">Compare the non-abstract square script with the <code class="inline-code">polygon</code> procedural abstraction:</div>
+          <div class="code-grid-2">
+            <div class="snap-box">
+              <div class="snap-box-label">Non-Abstract Code</div>
+              <div class="snap-script">
+                <div class="snap-block snap-control">repeat <span class="snap-input">4</span></div>
+                <div class="snap-c-wrap">
+                  <div class="snap-block snap-motion">move <span class="snap-input">100</span> steps</div>
+                  <div class="snap-block snap-motion">turn ↻ <span class="snap-input">90</span> degrees</div>
+                </div>
+                <div class="snap-c-end"></div>
+              </div>
+            </div>
+            <div class="snap-box">
+              <div class="snap-box-label">Procedural Abstraction</div>
+              <div class="snap-script">
+                <div class="snap-block snap-custom">polygon, number of sides: <span class="snap-param">sides #</span> side length: <span class="snap-param">length #</span></div>
+                <div class="snap-block snap-control">repeat <span class="snap-param">sides</span></div>
+                <div class="snap-c-wrap">
+                  <div class="snap-block snap-motion">move <span class="snap-param">length</span> steps</div>
+                  <div class="snap-block snap-motion">turn ↻ <span class="snap-reporter"><span class="snap-input">360</span> / <span class="snap-param">sides</span></span> degrees</div>
+                </div>
+                <div class="snap-c-end"></div>
+              </div>
+            </div>
+          </div>
+        `,
+        parts: [
+          { id: "Part A", label: "Part A: List two benefits of creating a procedural abstraction like polygon instead of writing non-abstract code.", placeholder: "1. ...\n2. ..." },
+          { id: "Part B", label: "Part B: Write a call to polygon that creates the exact same square as the non-abstract code.", placeholder: "polygon, number of sides: ... side length: ..." },
+          { id: "Part C", label: "Part C: Why is the first code segment NOT considered abstract?", placeholder: "It is not abstract because..." }
+        ],
+        explanationHtml: `
+          <p><strong>Part A (Any two):</strong> (1) <em>Reusability/Generalization</em>—draws any regular polygon of any size with one block; (2) <em>Readability</em>—hides the <code class="inline-code">360 / sides</code> angle calculation behind a clear name; (3) <em>Maintainability</em>—bug fixes only need to happen in one place.</p>
+          <p><strong>Part B:</strong> <code class="inline-code">polygon, number of sides: 4 side length: 100</code></p>
+          <p><strong>Part C:</strong> All values (<code class="inline-code">4</code>, <code class="inline-code">100</code>, <code class="inline-code">90</code>) are hardcoded; it has no parameters and can only draw one specific square.</p>
+        `
+      },
+      {
+        id: 33, deck: "frq", type: "frq", category: "Code & Free Response", difficulty: "On-Par",
+        title: "List Traversal Flaw (isIncreasing)",
+        promptHtml: `
+          <div class="prompt-title">A student writes <code class="inline-code">isIncreasing(numberList)</code> to report <code class="inline-code">true</code> if <code class="inline-code">numberList</code> is in strictly increasing order:</div>
+          <pre class="ap-code">PROCEDURE isIncreasing(numberList)
+  FOR i IN number(1, LENGTH(numberList))
+    IF numberList[i] &gt;= numberList[i + 1]
+      RETURN false
+    ELSE
+      RETURN true
+  RETURN true</pre>
+        `,
+        parts: [
+          { id: "Part A", label: "Part A: What does isIncreasing([2, 8, 3, 5]) report? What SHOULD it report? Explain.", placeholder: "Reports: ...\nShould report: ...\nExplanation: ..." },
+          { id: "Part B", label: "Part B: Give 2 lists where it reports correctly, 2 lists where it reports incorrectly, and explain the general rule for the flaw.", placeholder: "Correct: [...], [...]\nIncorrect: [...], [...]\nGeneral rule: ..." }
+        ],
+        explanationHtml: `
+          <p><strong>Part A:</strong> It reports <strong><code class="inline-code">true</code></strong> because on <code class="inline-code">i = 1</code>, <code class="inline-code">2 &lt; 8</code> enters the <code class="inline-code">ELSE</code> branch and immediately returns <code class="inline-code">true</code>. It <strong>should report <code class="inline-code">false</code></strong> because <code class="inline-code">8 &gt; 3</code>.</p>
+          <p><strong>Part B:</strong></p>
+          <ul>
+            <li><strong>Correct:</strong> <code class="inline-code">[1, 2, 3, 4]</code> (reports true ✓), <code class="inline-code">[9, 4, 5, 6]</code> (reports false ✓).</li>
+            <li><strong>Incorrect:</strong> <code class="inline-code">[2, 8, 3, 5]</code> (reports true, should be false), <code class="inline-code">[1, 5, 5, 9]</code> (reports true, should be false).</li>
+            <li><strong>General Rule:</strong> Because <code class="inline-code">ELSE RETURN true</code> exits on the very first iteration, the procedure <em>only compares the first two items</em>. It fails whenever <code class="inline-code">list[1] &lt; list[2]</code> but a later pair is not strictly increasing. (Note: once <code class="inline-code">ELSE RETURN true</code> is removed, the loop bound must also be <code class="inline-code">LENGTH(numberList) - 1</code> to avoid an out-of-bounds error on <code class="inline-code">numberList[i + 1]</code>.)</li>
+          </ul>
+        `
+      },
+      {
+        id: 34, deck: "frq", type: "frq", category: "Code & Free Response", difficulty: "On-Par",
+        title: "Coordinate Drawing & Sequencing (Parts A & B)",
+        promptHtml: `
+          <div class="prompt-title">Assume the pen is lifted after each <code class="inline-code">draw segment</code>. Trace both scripts:</div>
+          <div class="code-grid-2">
+            <div class="snap-box">
+              <div class="snap-box-label">Script A</div>
+              <div class="snap-script">
+                <div class="snap-block snap-var">set <span class="snap-input">a</span> to <span class="snap-input">0</span></div>
+                <div class="snap-block snap-var">set <span class="snap-input">b</span> to <span class="snap-input">1</span></div>
+                <div class="snap-block snap-control">repeat <span class="snap-input">4</span></div>
+                <div class="snap-c-wrap">
+                  <div class="snap-block snap-pen">draw segment (<span class="snap-param">a</span>, <span class="snap-param">a</span>) to (<span class="snap-param">b</span>, <span class="snap-input">0</span>)</div>
+                  <div class="snap-block snap-var">change <span class="snap-input">a</span> by <span class="snap-input">1</span></div>
+                  <div class="snap-block snap-var">change <span class="snap-input">b</span> by <span class="snap-input">1</span></div>
+                </div>
+                <div class="snap-c-end"></div>
+              </div>
+            </div>
+            <div class="snap-box">
+              <div class="snap-box-label">Script B</div>
+              <div class="snap-script">
+                <div class="snap-block snap-var">set <span class="snap-input">a</span> to <span class="snap-input">0</span></div>
+                <div class="snap-block snap-var">set <span class="snap-input">b</span> to <span class="snap-input">4</span></div>
+                <div class="snap-block snap-control">repeat <span class="snap-input">4</span></div>
+                <div class="snap-c-wrap">
+                  <div class="snap-block snap-pen">draw segment (<span class="snap-param">a</span>, <span class="snap-param">b</span>) to (<span class="snap-param">b</span>, <span class="snap-param">a</span>)</div>
+                  <div class="snap-block snap-var">change <span class="snap-input">a</span> by <span class="snap-input">1</span></div>
+                </div>
+                <div class="snap-c-end"></div>
+              </div>
+            </div>
+          </div>
+        `,
+        parts: [
+          { id: "Script A", label: "Part A: List the 4 segments drawn by Script A.", placeholder: "(0,0)->(1,0), ..." },
+          { id: "Script B", label: "Part B: List the 4 segments drawn by Script B.", placeholder: "(0,4)->(4,0), ..." }
+        ],
+        explanationHtml: `
+          <p><strong>Script A:</strong> <code class="inline-code">(0,0)→(1,0)</code>, <code class="inline-code">(1,1)→(2,0)</code>, <code class="inline-code">(2,2)→(3,0)</code>, <code class="inline-code">(3,3)→(4,0)</code>.</p>
+          <p><strong>Script B:</strong> <code class="inline-code">(0,4)→(4,0)</code>, <code class="inline-code">(1,4)→(4,1)</code>, <code class="inline-code">(2,4)→(4,2)</code>, <code class="inline-code">(3,4)→(4,3)</code>.</p>
+          <div class="svg-row">
+            ${buildCoordinateSVG({ title: "Script A Output", maxCoord: 4, segments: [[0,0,1,0],[1,1,2,0],[2,2,3,0],[3,3,4,0]], strokeColor: "#4f46e5" })}
+            ${buildCoordinateSVG({ title: "Script B Output", maxCoord: 4, segments: [[0,4,4,0],[1,4,4,1],[2,4,4,2],[3,4,4,3]], strokeColor: "#0284c7" })}
+          </div>
+        `
+      },
+      {
+        id: 35, deck: "frq", type: "frq", category: "Code & Free Response", difficulty: "On-Par",
+        title: "Coordinate Drawing with a List (Part C)",
+        promptHtml: `
+          <div class="prompt-title">Trace this Snap! script (pen is lifted after each <code class="inline-code">draw segment</code>):</div>
+          <div class="snap-box">
+            <div class="snap-script">
+              <div class="snap-block snap-var">set <span class="snap-input">a</span> to <span class="snap-input">0</span></div>
+              <div class="snap-block snap-var">script variables <span class="snap-param">h</span></div>
+              <div class="snap-block snap-var">set <span class="snap-input">h</span> to <span class="snap-block snap-list" style="padding: 2px 8px; font-size: 0.78rem;">list <span class="snap-input">1</span> <span class="snap-input">3</span> <span class="snap-input">2</span></span></div>
+              <div class="snap-block snap-control">for each <span class="snap-param">item</span> in <span class="snap-param">h</span></div>
+              <div class="snap-c-wrap">
+                <div class="snap-block snap-pen">draw segment (<span class="snap-param">a</span>, <span class="snap-param">item</span>) to (<span class="snap-param">item</span>, <span class="snap-input">0</span>)</div>
+                <div class="snap-block snap-var">change <span class="snap-input">a</span> by <span class="snap-input">1</span></div>
+              </div>
+              <div class="snap-c-end"></div>
+            </div>
+          </div>
+        `,
+        parts: [
+          { id: "Segments", label: "List the 3 coordinate segments drawn by this script and briefly describe what appears on the grid.", placeholder: "1. ( , ) -> ( , )\n2. ( , ) -> ( , )\n3. ( , ) -> ( , )" }
+        ],
+        explanationHtml: `
+          <p><strong>Segments Drawn:</strong> <code class="inline-code">(0, 1) → (1, 0)</code>, <code class="inline-code">(1, 3) → (3, 0)</code>, and <code class="inline-code">(2, 2) → (2, 0)</code> (vertical segment).</p>
+          <div class="svg-row">
+            ${buildCoordinateSVG({ title: "List Drawing Output (h = [1, 3, 2])", maxCoord: 4, segments: [[0,1,1,0],[1,3,3,0],[2,2,2,0]], strokeColor: "#0d9488" })}
+          </div>
+        `
+      },
+      {
+        id: 36, deck: "frq", type: "frq", category: "Code & Free Response", difficulty: "On-Par",
+        title: "Variable Assignment & Swapping Without a Temp Variable",
+        promptHtml: `
+          <div class="prompt-title">Consider the following AP CSP pseudocode:</div>
+          <pre class="ap-code">first ← 100
+second ← 300
+second ← first + second
+first ← second - first
+second ← second - first</pre>
+        `,
+        parts: [
+          { id: "Part A", label: "Part A: What are the final values held by first and second?", placeholder: "first = ..., second = ..." },
+          { id: "Part B", label: "Part B: Without speaking in code, what does this code segment accomplish in general for any two starting numbers?", placeholder: "In general, this code..." }
+        ],
+        explanationHtml: `
+          <p><strong>Part A:</strong> <code class="inline-code">first = 300</code> and <code class="inline-code">second = 100</code>. (Trace: <code class="inline-code">second ← 400</code>; <code class="inline-code">first ← 400 - 100 = 300</code>; <code class="inline-code">second ← 400 - 300 = 100</code>.)</p>
+          <p><strong>Part B:</strong> It <strong>swaps (exchanges)</strong> the values of any two numeric variables without using a third temporary variable.</p>
+        `
+      },
+      {
+        id: 37, deck: "frq", type: "frq", category: "Code & Free Response", difficulty: "Basic",
+        title: "Compound Boolean Expression (Senior Release)",
+        promptHtml: `
+          <div class="prompt-title">Senior Release Eligibility</div>
+          <p class="prompt-text">To be eligible for senior release, a student must meet <strong>all</strong> of the following criteria:</p>
+          <ul style="padding-left: 20px; margin-bottom: 10px; color: var(--text-secondary);">
+            <li>Have a cumulative <code class="inline-code">gpa</code> of <strong>at least 3.25</strong></li>
+            <li>Have <strong>1 or fewer</strong> minor referrals (<code class="inline-code">minors</code>)</li>
+            <li>Have <strong>0</strong> major referrals (<code class="inline-code">majors</code>)</li>
+          </ul>
+        `,
+        parts: [
+          { id: "Expression", label: "Write a single Boolean expression using gpa, minors, and majors with relational and logical operators.", placeholder: "(gpa ...) AND ..." }
+        ],
+        explanationHtml: `
+          <p><strong>Model Answer:</strong> <code class="inline-code">(gpa &gt;= 3.25) AND (minors &lt;= 1) AND (majors = 0)</code></p>
+          <p>Check the boundary operators: "at least 3.25" requires <code class="inline-code">&gt;=</code>, "1 or fewer" requires <code class="inline-code">&lt;=</code>, and all three conditions must be joined with <code class="inline-code">AND</code>.</p>
+        `
+      },
+      {
+        id: 38, deck: "frq", type: "frq", category: "Code & Free Response", difficulty: "On-Par",
+        title: "List Processing with MOD (scores Traversal)",
+        promptHtml: `
+          <div class="prompt-title">Consider the following code segment (1-based indexing):</div>
+          <pre class="ap-code">scores ← [15, 20, 7, 12, 9, 18]
+result ← 0
+index ← 1
+REPEAT LENGTH(scores) TIMES
+{
+    IF (index MOD 2 = 0 AND scores[index] &gt; 12)
+    {
+        result ← result + scores[index]
+    }
+    index ← index + 1
+}</pre>
+        `,
+        parts: [
+          { id: "Part A", label: "Part A: What is the final value of result? Show your trace.", placeholder: "index=1: ...\nFinal result = ..." },
+          { id: "Part B", label: "Part B: Describe which numbers from scores are being added to result and why.", placeholder: "It adds numbers that..." }
+        ],
+        explanationHtml: `
+          <p><strong>Part A:</strong> <code class="inline-code">result = 38</code>.</p>
+          <ul class="font-mono" style="font-size: 0.84rem;">
+            <li>index=1 (15): odd index → skip</li>
+            <li>index=2 (20): even &amp; 20 &gt; 12 → result = 20</li>
+            <li>index=3 (7): odd index → skip</li>
+            <li>index=4 (12): even, but 12 &gt; 12 is false → skip</li>
+            <li>index=5 (9): odd index → skip</li>
+            <li>index=6 (18): even &amp; 18 &gt; 12 → result = 20 + 18 = 38</li>
+          </ul>
+          <p><strong>Part B:</strong> It adds all numbers located at <strong>even 1-based positions</strong> (2nd, 4th, 6th) whose values are <strong>strictly greater than 12</strong>.</p>
+        `
+      },
+      {
+        id: 39, deck: "frq", type: "frq", category: "Code & Free Response", difficulty: "On-Par",
+        title: "Higher-Order Functions (map, keep, combine)",
+        promptHtml: `
+          <div class="prompt-title">Given <code class="inline-code">cartPrices = [12, 25, 8, 40]</code>:</div>
+          <div class="snap-box" style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <span class="snap-block snap-list">map <span class="snap-ring">&nbsp;&nbsp;&nbsp;&nbsp;</span> over <span class="snap-input">list</span></span>
+            <span class="snap-block snap-list">keep items <span class="snap-ring">&nbsp;&nbsp;&nbsp;&nbsp;</span> from <span class="snap-input">list</span></span>
+            <span class="snap-block snap-list">combine <span class="snap-input">list</span> using <span class="snap-ring">&nbsp;&nbsp;&nbsp;&nbsp;</span></span>
+          </div>
+        `,
+        parts: [
+          { id: "Part A", label: "Part A: Write a map expression reporting a new list with every price reduced by a $2 discount.", placeholder: "map (...) over (...)" },
+          { id: "Part B", label: "Part B: Write a keep expression reporting only item prices that are $15 or more.", placeholder: "keep items (...) from (...)" },
+          { id: "Part C", label: "Part C: Write a combine expression reporting the total sum of all prices in cartPrices.", placeholder: "combine (...) using (...)" }
+        ],
+        explanationHtml: `
+          <p><strong>Part A:</strong> <code class="inline-code">map ( [ ] - 2 ) over (cartPrices)</code> → <code class="inline-code">[10, 23, 6, 38]</code></p>
+          <p><strong>Part B:</strong> <code class="inline-code">keep items ( [ ] &gt;= 15 ) from (cartPrices)</code> → <code class="inline-code">[25, 40]</code></p>
+          <p><strong>Part C:</strong> <code class="inline-code">combine (cartPrices) using ( [ ] + [ ] )</code> → <code class="inline-code">85</code></p>
+        `
+      },
+      {
+        id: 40, deck: "frq", type: "frq", category: "Code & Free Response", difficulty: "Basic",
+        title: "Writing a Simple Predicate Block",
+        promptHtml: `
+          <div class="prompt-title">Write a predicate procedure <code class="inline-code">isEven(num)</code></div>
+          <p class="prompt-text">Write a procedure/predicate in AP CSP pseudocode (or Snap! style) that takes an integer parameter <code class="inline-code">num</code> and reports <code class="inline-code">true</code> if <code class="inline-code">num</code> is even and <code class="inline-code">false</code> otherwise, using the <code class="inline-code">MOD</code> operator.</p>
+        `,
+        parts: [
+          { id: "Procedure", label: "Write your isEven(num) procedure:", placeholder: "PROCEDURE isEven(num)\n{\n  ...\n}" }
+        ],
+        explanationHtml: `
+          <p><strong>Concise Model Answer:</strong></p>
+          <pre class="ap-code">PROCEDURE isEven(num)
+{
+    RETURN (num MOD 2 = 0)
+}</pre>
+          <p>An <code class="inline-code">IF (num MOD 2 = 0) { RETURN(true) } ELSE { RETURN(false) }</code> structure is also completely valid, though returning the Boolean expression directly is cleaner.</p>
+        `
+      },
+      {
+        id: 41, deck: "frq", type: "frq", category: "Code & Free Response", difficulty: "Basic",
+        title: "Tracing a Simple Loop & Accumulator",
+        promptHtml: `
+          <div class="prompt-title">Trace the following AP CSP pseudocode:</div>
+          <pre class="ap-code">total ← 1
+REPEAT 4 TIMES
+{
+    total ← total * 2
+}</pre>
+        `,
+        parts: [
+          { id: "Part A", label: "Part A: What is the final value of total?", placeholder: "Final value..." },
+          { id: "Part B", label: "Part B: What mathematical operation does this loop compute?", placeholder: "Mathematical expression..." }
+        ],
+        explanationHtml: `
+          <p><strong>Part A:</strong> <code class="inline-code">total = 16</code> (Trace: 1 → 2 → 4 → 8 → 16).</p>
+          <p><strong>Part B:</strong> It computes <strong>2<sup>4</sup></strong> (2 raised to the 4th power, multiplying 1 by 2 four times).</p>
+        `
+      },
+      {
+        id: 42, deck: "frq", type: "frq", category: "Code & Free Response", difficulty: "On-Par",
+        title: "Debugging an Off-by-One List Loop",
+        promptHtml: `
+          <div class="prompt-title">A student writes this loop to check whether any two adjacent elements in <code class="inline-code">myList</code> are equal:</div>
+          <pre class="ap-code">i ← 1
+REPEAT LENGTH(myList) TIMES
+{
+    IF (myList[i] = myList[i + 1])
+    {
+        RETURN(true)
+    }
+    i ← i + 1
+}
+RETURN(false)</pre>
+        `,
+        parts: [
+          { id: "Bug & Fix", label: "Identify the index-out-of-bounds bug in this code and explain how to fix it.", placeholder: "Bug: ...\nFix: ..." }
+        ],
+        explanationHtml: `
+          <p><strong>Bug:</strong> On the final iteration when <code class="inline-code">i = LENGTH(myList)</code>, the expression <code class="inline-code">myList[i + 1]</code> attempts to access an index <strong>past the end of the list</strong> (index-out-of-bounds error).</p>
+          <p><strong>Fix:</strong> Change the loop header to <code class="inline-code">REPEAT (LENGTH(myList) - 1) TIMES</code> so <code class="inline-code">i</code> stops at the second-to-last element.</p>
+        `
+      },
+      {
+        id: 43, deck: "frq", type: "frq", category: "Code & Free Response", difficulty: "On-Par",
+        title: "Compound Boolean with OR and NOT",
+        promptHtml: `
+          <div class="prompt-title">Theme Park Ride Eligibility</div>
+          <p class="prompt-text">A ride allows riders who are <strong>at least 48 inches tall</strong>, OR who are <strong>at least 42 inches tall AND accompanied by an adult</strong>, provided they do <strong>NOT</strong> have a cast.</p>
+        `,
+        parts: [
+          { id: "Expression", label: "Write a single Boolean expression using height, withAdult (Boolean), and hasCast (Boolean).", placeholder: "((height ...) OR (...)) AND ..." }
+        ],
+        explanationHtml: `
+          <p><strong>Model Answer:</strong> <code class="inline-code">(height &gt;= 48 OR (height &gt;= 42 AND withAdult)) AND (NOT hasCast)</code></p>
+          <p>Parentheses around the height/adult <code class="inline-code">OR</code> clause are essential so that <code class="inline-code">NOT hasCast</code> applies to <em>both</em> height cases.</p>
+        `
+      },
+      {
+        id: 44, deck: "frq", type: "frq", category: "Code & Free Response", difficulty: "Challenging",
+        title: "Chaining Higher-Order Functions (keep + map + combine)",
+        promptHtml: `
+          <div class="prompt-title">Given <code class="inline-code">tempsF = [32, 68, 50, 86, 20]</code>, trace this chained HOF expression:</div>
+          <pre class="ap-code">combine (+) ( map (t - 32) ( keep (t &gt; 40) tempsF ) )</pre>
+        `,
+        parts: [
+          { id: "Trace", label: "Show the result of each step (inside out: keep → map → combine) and state the final value.", placeholder: "1. keep -> [...]\n2. map -> [...]\n3. combine -> ..." }
+        ],
+        explanationHtml: `
+          <ol>
+            <li><code class="inline-code">keep (t &gt; 40) tempsF</code> → <code class="inline-code">[68, 50, 86]</code></li>
+            <li><code class="inline-code">map (t - 32) [68, 50, 86]</code> → <code class="inline-code">[36, 18, 54]</code></li>
+            <li><code class="inline-code">combine (+) [36, 18, 54]</code> → <code class="inline-code">36 + 18 + 54 = </code><strong><code class="inline-code">108</code></strong></li>
+          </ol>
+        `
+      },
+      {
+        id: 45, deck: "frq", type: "frq", category: "Code & Free Response", difficulty: "Challenging",
+        title: "Writing a Complete Create-Task-Style Procedure",
+        promptHtml: `
+          <div class="prompt-title">Write <code class="inline-code">countAboveAverage(numList)</code></div>
+          <p class="prompt-text">Write a procedure in AP CSP pseudocode that takes a non-empty list parameter <code class="inline-code">numList</code>, uses <strong>sequencing, selection, and iteration</strong> to calculate the average of <code class="inline-code">numList</code>, and returns how many numbers in <code class="inline-code">numList</code> are strictly greater than that average.</p>
+        `,
+        parts: [
+          { id: "Procedure", label: "Write your complete countAboveAverage(numList) procedure:", placeholder: "PROCEDURE countAboveAverage(numList)\n{\n  ...\n}" }
+        ],
+        explanationHtml: `
+          <pre class="ap-code">PROCEDURE countAboveAverage(numList)
+{
+    sum ← 0
+    FOR EACH n IN numList
+    {
+        sum ← sum + n
+    }
+    avg ← sum / LENGTH(numList)
+
+    count ← 0
+    FOR EACH n IN numList
+    {
+        IF (n &gt; avg)
+        {
+            count ← count + 1
+        }
+    }
+    RETURN(count)
+}</pre>
+          <p>This satisfies all AP CSP Create Task algorithm requirements: a named procedure with a parameter (<code class="inline-code">numList</code>), sequencing, iteration (<code class="inline-code">FOR EACH</code>), and selection (<code class="inline-code">IF</code>).</p>
+        `
+      },
+      {
+        id: 46, deck: "frq", type: "frq", category: "Code & Free Response", difficulty: "Challenging",
+        title: "Tracing Nested Loops & List Appending",
+        promptHtml: `
+          <div class="prompt-title">Trace the following nested loop and determine the final contents of <code class="inline-code">out</code>:</div>
+          <pre class="ap-code">out ← []
+i ← 1
+REPEAT 3 TIMES
+{
+    j ← 1
+    REPEAT i TIMES
+    {
+        APPEND(out, i * j)
+        j ← j + 1
+    }
+    i ← i + 1
+}</pre>
+        `,
+        parts: [
+          { id: "Trace & Output", label: "Trace each outer/inner iteration and write the final list stored in out.", placeholder: "i=1: ...\ni=2: ...\ni=3: ...\nFinal out = [...]" }
+        ],
+        explanationHtml: `
+          <ul>
+            <li><strong>i = 1:</strong> inner runs 1 time (<code class="inline-code">j = 1</code>) → appends <code class="inline-code">1*1 = 1</code></li>
+            <li><strong>i = 2:</strong> inner runs 2 times (<code class="inline-code">j = 1, 2</code>) → appends <code class="inline-code">2*1 = 2</code>, <code class="inline-code">2*2 = 4</code></li>
+            <li><strong>i = 3:</strong> inner runs 3 times (<code class="inline-code">j = 1, 2, 3</code>) → appends <code class="inline-code">3*1 = 3</code>, <code class="inline-code">3*2 = 6</code>, <code class="inline-code">3*3 = 9</code></li>
+          </ul>
+          <p><strong>Final value of <code class="inline-code">out</code>:</strong> <code class="inline-code">[1, 2, 4, 3, 6, 9]</code></p>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // CONSTANTS & APPLICATION STATE
+    // =========================================================================
+    const LETTERS = ["A", "B", "C", "D"];
+    const RATINGS = [
+      { value: 1, label: "No idea / Need to relearn", color: "#e11d48" },
+      { value: 2, label: "Struggled / Mostly unsure", color: "#d97706" },
+      { value: 3, label: "Got the gist / Minor errors", color: "#ca8a04" },
+      { value: 4, label: "Solid / Almost perfect", color: "#0284c7" },
+      { value: 5, label: "Mastered / Confident", color: "#16a34a" }
+    ];
+
+    let selectedMode = "all";       // "all" | "vocab" | "cpt" | "frq"
+    let selectedDiff = "All";       // "All" | "Basic" | "On-Par" | "Challenging"
+    let lastSourceCards = [];       // For "Restart Same Deck"
+    let activeDeck = [];
+    let isSubsetMode = false;
+    let currentIndex = 0;
+    let isFlipped = false;
+    let responses = {};             // cardId -> { selectedIdx, frq: {partId: text}, rating }
+
+    // =========================================================================
+    // DOM REFERENCES
+    // =========================================================================
+    const setupView = document.getElementById("setup-view");
+    const flashcardView = document.getElementById("flashcard-view");
+    const summaryView = document.getElementById("summary-view");
+    const progressPill = document.getElementById("progress-pill");
+    const progressFill = document.getElementById("progress-fill");
+    const headerMenuBtn = document.getElementById("header-menu-btn");
+
+    const modeGrid = document.getElementById("mode-grid");
+    const diffPills = document.getElementById("difficulty-pills");
+    const shuffleToggle = document.getElementById("shuffle-toggle");
+    const setupMatchInfo = document.getElementById("setup-match-info");
+    const startBtn = document.getElementById("start-btn");
+
+    const subsetBanner = document.getElementById("subset-banner");
+    const exitSubsetBtn = document.getElementById("exit-subset-btn");
+    const cardShell = document.getElementById("card-shell");
+    const cardCatBadge = document.getElementById("card-cat-badge");
+    const cardDiffBadge = document.getElementById("card-diff-badge");
+    const cardSideBadge = document.getElementById("card-side-badge");
+    const cardIdLabel = document.getElementById("card-id-label");
+    const cardFront = document.getElementById("card-front");
+    const cardBack = document.getElementById("card-back");
+    const frontPrompt = document.getElementById("front-prompt");
+    const frontInputs = document.getElementById("front-inputs");
+    const flipHint = document.getElementById("flip-hint");
+    const flipBtn = document.getElementById("flip-btn");
+    const peekBtn = document.getElementById("peek-btn");
+    const backAttempt = document.getElementById("back-attempt");
+    const backAnswer = document.getElementById("back-answer");
+    const ratingGrid = document.getElementById("rating-grid");
+    const nextBtn = document.getElementById("next-btn");
+
+    const statTotal = document.getElementById("stat-total");
+    const statAvg = document.getElementById("stat-avg");
+    const statMastered = document.getElementById("stat-mastered");
+    const statDeveloping = document.getElementById("stat-developing");
+    const statFlagged = document.getElementById("stat-flagged");
+    const barChart = document.getElementById("bar-chart");
+    const flaggedList = document.getElementById("flagged-list");
+    const practiceFlaggedBtn = document.getElementById("practice-flagged-btn");
+    const restartSameBtn = document.getElementById("restart-same-btn");
+    const backSetupBtn = document.getElementById("back-setup-btn");
+
+    const restartModal = document.getElementById("restart-modal");
+    const modalCancel = document.getElementById("modal-cancel");
+    const modalConfirm = document.getElementById("modal-confirm");
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getDiffBadgeClass(diff) {
+      if (diff === "Basic") return "badge badge-basic";
+      if (diff === "Challenging") return "badge badge-challenging";
+      return "badge badge-onpar";
+    }
+
+    function getCatBadgeClass(deck) {
+      if (deck === "cpt") return "badge badge-cpt";
+      return "badge badge-cat";
+    }
+
+    function getFilteredCards() {
+      return MASTER_CARDS.filter((c) => {
+        const modeOk = selectedMode === "all" || c.deck === selectedMode;
+        const diffOk = selectedDiff === "All" || c.difficulty === selectedDiff;
+        return modeOk && diffOk;
+      });
+    }
+
+    function updateSetupSummary() {
+      const matches = getFilteredCards();
+      setupMatchInfo.textContent = `${matches.length} card${matches.length === 1 ? "" : "s"} match your selection`;
+      progressPill.textContent = `${matches.length} Cards`;
+      startBtn.disabled = matches.length === 0;
+    }
+
+    // =========================================================================
+    // SESSION FLOW
+    // =========================================================================
+    function showSetupView() {
+      setupView.classList.remove("hidden");
+      flashcardView.classList.add("hidden");
+      summaryView.classList.add("hidden");
+      headerMenuBtn.classList.add("hidden");
+      progressFill.style.width = "0%";
+      updateSetupSummary();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startSession(sourceCards, subset = false) {
+      lastSourceCards = sourceCards.slice();
+      isSubsetMode = subset;
+      const shouldShuffle = shuffleToggle.checked;
+      const ordered = shouldShuffle ? shuffleArray(sourceCards) : sourceCards.slice();
+
+      activeDeck = ordered.map((card) => {
+        if (card.type === "mcq") {
+          return { ...card, shuffledOptions: shuffleArray(card.options) };
+        }
+        return { ...card };
+      });
+
+      currentIndex = 0;
+      isFlipped = false;
+      responses = {};
+
+      setupView.classList.add("hidden");
+      summaryView.classList.add("hidden");
+      flashcardView.classList.remove("hidden");
+      headerMenuBtn.classList.remove("hidden");
+      subsetBanner.classList.toggle("hidden", !isSubsetMode);
+
+      renderCard();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getResponse(cardId) {
+      if (!responses[cardId]) {
+        responses[cardId] = { selectedIdx: null, frq: {}, rating: null };
+      }
+      return responses[cardId];
+    }
+
+    // =========================================================================
+    // RENDER CURRENT CARD
+    // =========================================================================
+    function renderCard() {
+      const card = activeDeck[currentIndex];
+      const resp = getResponse(card.id);
+      const total = activeDeck.length;
+
+      progressPill.textContent = `Card ${currentIndex + 1} of ${total}`;
+      progressFill.style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+      cardCatBadge.textContent = card.category;
+      cardCatBadge.className = getCatBadgeClass(card.deck);
+      cardDiffBadge.textContent = card.difficulty;
+      cardDiffBadge.className = getDiffBadgeClass(card.difficulty);
+      cardIdLabel.textContent = `#${card.id} • ${card.title}`;
+
+      cardFront.classList.toggle("hidden", isFlipped);
+      cardBack.classList.toggle("hidden", !isFlipped);
+      cardSideBadge.textContent = isFlipped ? "Back • Model Answer" : "Front • Attempt";
+      cardSideBadge.className = isFlipped ? "badge badge-side-back" : "badge badge-side-front";
+
+      frontPrompt.innerHTML = card.promptHtml;
+      renderFrontInputs(card, resp);
+      updateFlipState(card, resp);
+
+      if (isFlipped) {
+        renderBack(card, resp);
+      }
+    }
+
+    function renderFrontInputs(card, resp) {
+      frontInputs.innerHTML = "";
+
+      if (card.type === "mcq") {
+        const list = document.createElement("div");
+        list.className = "mcq-list";
+
+        card.shuffledOptions.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `mcq-option ${resp.selectedIdx === idx ? "selected" : ""}`;
+          btn.innerHTML = `
+            <span class="mcq-letter">${LETTERS[idx]}</span>
+            <span>${escapeHtml(opt.text)}</span>
+          `;
+          btn.addEventListener("click", () => {
+            resp.selectedIdx = idx;
+            renderFrontInputs(card, resp);
+            updateFlipState(card, resp);
+          });
+          list.appendChild(btn);
+        });
+
+        frontInputs.appendChild(list);
+      } else {
+        card.parts.forEach((part) => {
+          const wrap = document.createElement("div");
+          wrap.className = "frq-part";
+
+          const lbl = document.createElement("label");
+          lbl.className = "frq-label";
+          lbl.textContent = part.label;
+
+          const ta = document.createElement("textarea");
+          ta.className = "frq-textarea";
+          ta.placeholder = part.placeholder || "Write your attempt here...";
+          ta.value = resp.frq[part.id] || "";
+          ta.addEventListener("input", (e) => {
+            resp.frq[part.id] = e.target.value;
+            updateFlipState(card, resp);
+          });
+
+          wrap.appendChild(lbl);
+          wrap.appendChild(ta);
+          frontInputs.appendChild(wrap);
+        });
+      }
+    }
+
+    function isAttemptComplete(card, resp) {
+      if (card.type === "mcq") {
+        return resp.selectedIdx !== null;
+      }
+      return card.parts.every((p) => (resp.frq[p.id] || "").trim().length > 0);
+    }
+
+    function updateFlipState(card, resp) {
+      const ok = isAttemptComplete(card, resp);
+      flipBtn.disabled = !ok;
+      if (ok) {
+        flipHint.textContent = "Attempt recorded! Ready to flip and self-evaluate.";
+        flipHint.className = "hint-text ready";
+      } else {
+        flipHint.textContent =
+          card.type === "mcq"
+            ? "Select an option (A–D) to unlock the flip button."
+            : "Type a response in every field above to unlock the flip button.";
+        flipHint.className = "hint-text";
+      }
+    }
+
+    function formatAttemptHtml(card, resp) {
+      if (card.type === "mcq") {
+        const idx = resp.selectedIdx;
+        if (idx === null) return "<em>No option selected</em>";
+        return `<strong>${LETTERS[idx]}:</strong> ${escapeHtml(card.shuffledOptions[idx].text)}`;
+      }
+      return card.parts
+        .map((p) => {
+          const text = (resp.frq[p.id] || "").trim();
+          return `<div style="margin-bottom: 6px;"><strong>${escapeHtml(p.id)}:</strong> <span style="white-space: pre-wrap;">${escapeHtml(text)}</span></div>`;
+        })
+        .join("");
+    }
+
+    function renderBack(card, resp) {
+      backAttempt.innerHTML = formatAttemptHtml(card, resp);
+
+      if (card.type === "mcq") {
+        const correctIdx = card.shuffledOptions.findIndex((o) => o.isCorrect);
+        const correctOpt = card.shuffledOptions[correctIdx];
+        backAnswer.innerHTML = `
+          <div class="correct-mcq-pill">
+            <span class="correct-mcq-letter">${LETTERS[correctIdx]}</span>
+            <span>${escapeHtml(correctOpt.text)}</span>
+          </div>
+          ${card.explanationHtml}
+        `;
+      } else {
+        backAnswer.innerHTML = card.explanationHtml;
+      }
+
+      renderRatings(card, resp);
+      updateNextBtn(resp);
+    }
+
+    function renderRatings(card, resp) {
+      ratingGrid.innerHTML = "";
+      RATINGS.forEach((r) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `rate-btn ${resp.rating === r.value ? "sel-" + r.value : ""}`;
+        btn.innerHTML = `
+          <div class="rate-num">${r.value}</div>
+          <div class="rate-desc">${r.label}</div>
+        `;
+        btn.addEventListener("click", () => {
+          resp.rating = r.value;
+          renderRatings(card, resp);
+          updateNextBtn(resp);
+        });
+        ratingGrid.appendChild(btn);
+      });
+    }
+
+    function updateNextBtn(resp) {
+      const isLast = currentIndex === activeDeck.length - 1;
+      if (resp.rating !== null) {
+        nextBtn.disabled = false;
+        nextBtn.textContent = isLast ? "Finish & View Results →" : "Next Card →";
+      } else {
+        nextBtn.disabled = true;
+        nextBtn.textContent = "Select a rating (1–5) to continue";
+      }
+    }
+
+    function animateFlip(targetFlipped) {
+      cardShell.classList.add("flip-out");
+      setTimeout(() => {
+        isFlipped = targetFlipped;
+        renderCard();
+        cardShell.classList.remove("flip-out");
+        cardShell.classList.add("flip-in-start");
+        void cardShell.offsetWidth;
+        cardShell.classList.remove("flip-in-start");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 180);
+    }
+
+    // =========================================================================
+    // COMPLETION SUMMARY VIEW
+    // =========================================================================
+    function showSummary() {
+      flashcardView.classList.add("hidden");
+      summaryView.classList.remove("hidden");
+      progressPill.textContent = "Complete";
+      progressFill.style.width = "100%";
+
+      const total = activeDeck.length;
+      const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      let sum = 0;
+
+      activeDeck.forEach((card) => {
+        const r = getResponse(card.id).rating || 3;
+        counts[r] += 1;
+        sum += r;
+      });
+
+      const flagged = activeDeck.filter((c) => {
+        const r = getResponse(c.id).rating;
+        return r === 1 || r === 2;
+      });
+
+      statTotal.textContent = total;
+      statAvg.textContent = `${(sum / total).toFixed(1)} / 5`;
+      statMastered.textContent = counts[4] + counts[5];
+      statDeveloping.textContent = counts[3];
+      statFlagged.textContent = flagged.length;
+
+      practiceFlaggedBtn.classList.toggle("hidden", flagged.length === 0);
+
+      // Horizontal Bar Chart
+      barChart.innerHTML = RATINGS.map((r) => {
+        const pct = total > 0 ? Math.round((counts[r.value] / total) * 100) : 0;
+        return `
+          <div class="bar-row">
+            <div class="bar-label">${r.value} — ${r.label.split(" / ")[0]}</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: ${pct}%; background: ${r.color};"></div>
+            </div>
+            <div class="bar-count">${counts[r.value]}</div>
+          </div>
+        `;
+      }).join("");
+
+      if (flagged.length === 0) {
+        flaggedList.innerHTML = `
+          <div class="celebrate-box">
+            <div style="font-size: 2rem; margin-bottom: 6px;">🎉</div>
+            <div style="font-size: 1.05rem; font-weight: 800;">Great Job — Zero Cards Rated 1–2!</div>
+            <p style="font-size: 0.9rem; margin-top: 4px;">You rated yourself 3 or higher on every card in this review session.</p>
+          </div>
+        `;
+      } else {
+        flaggedList.innerHTML = flagged
+          .map((card) => {
+            const resp = getResponse(card.id);
+            let modelHtml = card.explanationHtml;
+            if (card.type === "mcq") {
+              const cIdx = card.shuffledOptions.findIndex((o) => o.isCorrect);
+              modelHtml = `
+                <p><strong>Correct Answer (${LETTERS[cIdx]}):</strong> ${escapeHtml(card.shuffledOptions[cIdx].text)}</p>
+                ${card.explanationHtml}
+              `;
+            }
+
+            return `
+              <details class="flagged-card">
+                <summary>
+                  <div class="badge-group">
+                    <span class="badge" style="background: var(--rose-bg); color: var(--rose-text); border-color: var(--rose-border);">Rated ${resp.rating}/5</span>
+                    <span class="${getCatBadgeClass(card.deck)}">${card.category}</span>
+                    <span class="${getDiffBadgeClass(card.difficulty)}">${card.difficulty}</span>
+                    <strong style="font-size: 0.92rem; color: var(--text-main);">#${card.id}: ${escapeHtml(card.title)}</strong>
+                  </div>
+                  <span style="font-size: 0.78rem; font-weight: 700; color: var(--primary);">Show Question &amp; Model Answer ▾</span>
+                </summary>
+                <div class="flagged-body">
+                  <div style="margin-bottom: 12px;">${card.promptHtml}</div>
+                  <div class="attempt-box" style="margin-bottom: 12px;">
+                    <span class="box-eyebrow" style="display:block; margin-bottom:6px;">Your Attempt</span>
+                    ${formatAttemptHtml(card, resp)}
+                  </div>
+                  <div class="answer-box" style="margin-bottom: 0;">
+                    <span class="box-eyebrow">Model Answer &amp; Explanation</span>
+                    <div class="answer-content">${modelHtml}</div>
+                  </div>
+                </div>
+              </details>
+            `;
+          })
+          .join("");
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    modeGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".mode-card");
+      if (!btn) return;
+      selectedMode = btn.dataset.mode;
+      modeGrid.querySelectorAll(".mode-card").forEach((el) => el.classList.toggle("active", el === btn));
+      updateSetupSummary();
+    });
+
+    diffPills.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-pill");
+      if (!btn) return;
+      selectedDiff = btn.dataset.diff;
+      diffPills.querySelectorAll(".filter-pill").forEach((el) => el.classList.toggle("active", el === btn));
+      updateSetupSummary();
+    });
+
+    startBtn.addEventListener("click", () => {
+      const cards = getFilteredCards();
+      if (cards.length > 0) startSession(cards, false);
+    });
+
+    flipBtn.addEventListener("click", () => {
+      const card = activeDeck[currentIndex];
+      if (isAttemptComplete(card, getResponse(card.id))) {
+        animateFlip(true);
+      }
+    });
+
+    peekBtn.addEventListener("click", () => animateFlip(false));
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < activeDeck.length - 1) {
+        currentIndex += 1;
+        isFlipped = false;
+        renderCard();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showSummary();
+      }
+    });
+
+    headerMenuBtn.addEventListener("click", () => {
+      if (!summaryView.classList.contains("hidden")) {
+        showSetupView();
+      } else {
+        restartModal.classList.remove("hidden");
+      }
+    });
+
+    modalCancel.addEventListener("click", () => restartModal.classList.add("hidden"));
+    modalConfirm.addEventListener("click", () => {
+      restartModal.classList.add("hidden");
+      showSetupView();
+    });
+
+    exitSubsetBtn.addEventListener("click", () => showSetupView());
+    backSetupBtn.addEventListener("click", () => showSetupView());
+
+    restartSameBtn.addEventListener("click", () => {
+      if (lastSourceCards.length > 0) startSession(lastSourceCards, isSubsetMode);
+    });
+
+    practiceFlaggedBtn.addEventListener("click", () => {
+      const flagged = activeDeck
+        .filter((c) => {
+          const r = getResponse(c.id).rating;
+          return r === 1 || r === 2;
+        })
+        .map((c) => MASTER_CARDS.find((m) => m.id === c.id))
+        .filter(Boolean);
+      if (flagged.length > 0) startSession(flagged, true);
+    });
+
+    // Initialize on load
+    showSetupView();
+  </script>
+</body>
+</html>
